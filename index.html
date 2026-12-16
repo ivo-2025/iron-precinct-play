@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iron Precinct</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='none' stroke='%23ff3b5c' stroke-width='10'/><circle cx='50' cy='50' r='8' fill='%23ff3b5c'/></svg>" />
+    <script type="module" crossorigin src="/iron-precinct-play/assets/index-BubWKoQT.js"></script>
+    <link rel="stylesheet" crossorigin href="/iron-precinct-play/assets/index-i5a_bYJD.css">
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <canvas id="overlay"></canvas>
+
+    <div id="hud" class="hidden">
+      <div class="hud-tl">
+        <div class="label">SCORE</div>
+        <div id="score">0000000</div>
+        <div id="combo"></div>
+      </div>
+      <div class="hud-tr">
+        <div class="label">LIVES</div>
+        <div id="lives"></div>
+        <div id="peer" class="hidden"><b></b><span></span><i></i><small></small></div>
+      </div>
+      <div class="hud-bl">
+        <div id="ammo"></div>
+        <div id="weapon" class="hidden"><span></span><b></b><div><i></i></div></div>
+        <div id="grenades">GRENADES <b>0</b><small>G or middle click</small></div>
+        <div id="reload">RELOAD!<small>right-click or R</small></div>
+      </div>
+      <div id="medals"></div>
+      <button id="focus" type="button" tabindex="-1"><span>FOCUS</span><b><i></i></b><small>Shift or E</small></button>
+      <div id="clock" class="hidden"></div>
+      <div id="bossbar"><span></span><b><i></i></b></div>
+      <div id="banner" class="banner"></div>
+      <div id="introcard"><small>New enemy</small><b></b><p></p></div>
+      <div id="radio"></div>
+      <div id="popups"></div>
+      <div id="hurt"></div>
+    </div>
+
+    <!-- Cutscenes -->
+    <div id="cine">
+      <div class="bar top"><span class="cine-chapter"></span></div>
+      <div class="cine-title"><b></b><span></span></div>
+      <div class="bar bottom">
+        <div class="cine-sub"></div>
+        <div class="cine-skip">Shoot or press Space to skip</div>
+      </div>
+    </div>
+
+    <!-- Level loading card -->
+    <div id="levelload" class="screen hidden">
+      <div class="ll-num" id="ll-num"></div>
+      <div class="ll-name" id="ll-name"></div>
+      <div class="ll-chapter" id="ll-chapter"></div>
+      <div class="ll-spin"><i></i></div>
+    </div>
+
+    <!-- Level select -->
+    <div id="levels" class="screen hidden">
+      <div class="levels-wrap">
+        <div class="levels-head">
+          <h2 id="levels-title">Select level</h2>
+          <button class="btn small" id="btn-unlock">Unlock all</button>
+          <button class="btn small" id="btn-levels-back">Back</button>
+        </div>
+        <div id="level-grid"></div>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading" class="screen">
+      <div class="logo small">IRON<span>PRECINCT</span></div>
+      <div class="loadbar"><i></i></div>
+      <div class="loadtext">Loading textures &amp; models…</div>
+      <button id="btn-reload" class="btn primary hidden">Try again</button>
+    </div>
+
+    <!-- Title -->
+    <div id="title" class="screen hidden">
+      <div class="title-wrap">
+        <div class="logo">IRON<span>PRECINCT</span></div>
+        <div class="tagline">The Kestrel Syndicate wants Port Halden, from the docks to the skyline. 30 levels. You're the only cop on the line.</div>
+
+        <div class="row">
+          <button id="btn-start" class="btn primary big">START<small id="start-level"></small></button>
+          <button id="btn-levels" class="btn">Levels</button>
+          <button id="btn-survival" class="btn">Survival</button>
+          <button id="btn-online" class="btn">Online</button>
+          <button id="btn-career" class="btn">Career</button>
+          <button id="btn-options" class="btn">Options</button>
+        </div>
+
+        <div class="settings">
+          <label>Difficulty
+            <select id="set-difficulty">
+              <option value="easy">Rookie</option>
+              <option value="normal">Officer</option>
+              <option value="hard">Veteran</option>
+            </select>
+          </label>
+          <label>Enemies <button type="button" id="set-enemies" class="cycle">Gunmen</button></label>
+        </div>
+        <div class="best">LEVELS CLEARED <span id="cleared">0 / 30</span> · TOTAL SCORE <span id="best">0</span></div>
+        <div class="footer">
+          <a href="#" id="btn-howto">How to play</a> · <a href="#" id="btn-credits">Credits</a>
+        </div>
+        <div id="title-msg"></div>
+      </div>
+    </div>
+
+    <!-- Online play: invite a friend, then choose what to play -->
+    <div id="online" class="screen modal hidden">
+      <div class="card online">
+        <h2>Play online</h2>
+        <div id="on-home">
+          <label class="on-name">Your name <input id="on-name" maxlength="14" autocomplete="off" spellcheck="false" /></label>
+          <div class="on-cols">
+            <div>
+              <h3>Start a game</h3>
+              <p class="muted">You get a link to send to one friend.</p>
+              <button class="btn primary" id="on-host">Create game</button>
+            </div>
+            <div>
+              <h3>Join a friend</h3>
+              <input id="on-code" placeholder="Code or link" autocomplete="off" spellcheck="false" aria-label="Game code or link" />
+              <button class="btn" id="on-join">Join</button>
+            </div>
+          </div>
+          <p class="fine">The two browsers connect to each other, so your friend's browser can see your internet (IP) address. Only play with people you know. A public PeerJS service makes the introduction.</p>
+        </div>
+        <div id="on-wait" class="hidden">
+          <p id="on-wait-text"></p>
+          <div id="on-invite">
+            <div class="on-codebox" id="on-showcode"></div>
+            <div class="on-link"><input id="on-link" readonly aria-label="Invite link" /><button class="btn small" id="on-copy">Copy link</button></div>
+          </div>
+        </div>
+        <div id="on-lobby" class="hidden">
+          <div class="on-players"><b id="on-me"></b><span>and</span><b id="on-them"></b></div>
+          <fieldset id="on-opts">
+            <div class="on-modes">
+              <label><input type="radio" name="on-mode" value="coop" checked /><b>Co-op</b><span>Fight side by side. Each enemy goes for one of you. Fall, and you are back in 20 seconds.</span></label>
+              <label><input type="radio" name="on-mode" value="race" /><b>Score race</b><span>Same level, separate fights. Highest score wins. No continues.</span></label>
+            </div>
+            <div class="opts on-set">
+              <label for="on-play">Play</label>
+              <select id="on-play"><option value="campaign">Campaign level</option><option value="survival">Survival</option></select>
+              <label for="on-level">Level</label><select id="on-level"></select>
+              <label for="on-diff">Difficulty</label>
+              <select id="on-diff"><option value="easy">Rookie</option><option value="normal">Officer</option><option value="hard">Veteran</option></select>
+              <label for="on-enemies">Enemies</label>
+              <select id="on-enemies"><option value="human">Gunmen</option><option value="robot">Robots</option></select>
+            </div>
+          </fieldset>
+          <button class="btn primary" id="on-start">Start</button>
+          <p class="muted" id="on-hint"></p>
+        </div>
+        <p id="on-msg" class="on-msg" role="status"></p>
+        <button class="btn" id="on-leave">Back</button>
+      </div>
+    </div>
+
+    <!-- Options: opened from the title and from pause -->
+    <div id="options" class="screen modal hidden">
+      <div class="card">
+        <h2>Options</h2>
+        <h3>Sound</h3>
+        <div class="opts" id="mixer">
+          <label for="vol-master">Master</label><input type="range" id="vol-master" min="0" max="1" step="0.01" /><output></output>
+          <label for="vol-music">Music</label><input type="range" id="vol-music" min="0" max="1" step="0.01" /><output></output>
+          <label for="vol-sfx">Guns and effects</label><input type="range" id="vol-sfx" min="0" max="1" step="0.01" /><output></output>
+          <label for="vol-amb">Rain and ambience</label><input type="range" id="vol-amb" min="0" max="1" step="0.01" /><output></output>
+          <label for="vol-ui">Menus and alerts</label><input type="range" id="vol-ui" min="0" max="1" step="0.01" /><output></output>
+        </div>
+        <div class="optrow">
+          <label><input type="checkbox" id="set-mute" /> Mute everything (M)</label>
+          <button class="btn small" id="btn-vol-reset">Reset sound</button>
+        </div>
+        <h3>Picture and play</h3>
+        <div class="opts">
+          <label for="set-quality">Graphics</label>
+          <select id="set-quality">
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select><output></output>
+          <label for="set-shake">Screen shake</label><input type="range" id="set-shake" min="0" max="1" step="0.05" /><output></output>
+        </div>
+        <div class="optrow"><label><input type="checkbox" id="set-autoreload" /> Reload automatically</label></div>
+        <button class="btn primary close">Done</button>
+      </div>
+    </div>
+
+    <!-- Career -->
+    <div id="career" class="screen modal hidden">
+      <div class="card career">
+        <h2>Career</h2>
+        <div id="career-stats"></div>
+        <h3>Commendations</h3>
+        <div id="career-list"></div>
+        <h3>Evidence files</h3>
+        <ol id="career-files"></ol>
+        <button class="btn primary close">Close</button>
+      </div>
+    </div>
+
+    <!-- How to play -->
+    <div id="howto" class="screen modal hidden">
+      <div class="card">
+        <h2>How to play</h2>
+        <ul>
+          <li><b>Shoot enemies before their ring closes.</b> The ring shrinks green → red; when it closes, that enemy hits you.</li>
+          <li><b>Headshots</b> score double. Shoot the <b>gun</b> out of an enemy's hand to <b>disarm</b> it for a big bonus.</li>
+          <li><b>Don't shoot civilians</b>: people in bright clothes and hats, or white robots. Hitting one costs a life.</li>
+          <li><b>Riot shields</b> stop bullets: aim for the head or legs. <b>Rushers</b> charge with a blade. <b>Snipers</b> give themselves away with a red laser.</li>
+          <li><b>Grenades and missiles</b> can be shot out of the air. A grenade that blows up near enemies takes them with it.</li>
+          <li><b>Every chapter has a new enemy</b>, and its boss is that enemy grown into a giant. Glowing parts and heads take double damage. Brick's shield breaks if you keep hitting it.</li>
+          <li><b>Propane tanks</b> explode and take out nearby enemies.</li>
+          <li><b>Left click</b> or Space fires. 6 shots per clip; <b>right click</b> or R reloads.</li>
+          <li><b>Drops:</b> some enemies leave a medkit, a machine gun, a shotgun or grenades. Shoot a drop to grab it before it disappears. Medkits give back a life.</li>
+          <li>Hold the button to keep the <b>machine gun</b> firing. Throw <b>grenades</b> with G or middle click.</li>
+          <li><b>Focus</b> slows time for a few seconds. Kills, disarms and medals fill the bar; press <b>Shift</b> or <b>E</b> (or tap the bar) to use it.</li>
+          <li><b>Medals</b> reward skill: quick chains, long shots, last-second saves, headshot streaks and clean fights.</li>
+          <li><b>Break the scenery</b>: crates, bottles and the like can hide cash, supplies or focus. One in each level hides an <b>evidence file</b>: look for the glint.</li>
+          <li><b>Animals</b> wander through now and then. They run at the first shot. Aiming at one costs points; leaving them alone earns a bonus.</li>
+          <li><b>Online</b>: invite one friend with a link. In <b>co-op</b>, bright rings are aimed at you and faint blue ones at your partner. In a <b>score race</b>, each of you plays the same level and the higher score wins.</li>
+          <li><b>Survival</b>: one arena and a running clock. Kills buy time.</li>
+          <li>Keep hitting without missing to build a <b>combo multiplier</b> (up to ×8).</li>
+        </ul>
+        <button class="btn primary close">Got it</button>
+      </div>
+    </div>
+
+    <!-- Credits -->
+    <div id="credits" class="screen modal hidden">
+      <div class="card">
+        <h2>Credits</h2>
+        <p>An original game. All third-party assets are open source:</p>
+        <ul>
+          <li>Props, PBR textures &amp; sky HDRI: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (CC0)</li>
+          <li>Human enemies &amp; civilians: mannequin and animations from the “Universal Animation Library” by <a href="https://quaternius.com" target="_blank" rel="noopener">Quaternius</a> (CC0), clothing done in code with Poly Haven fabrics</li>
+          <li>Robot model &amp; animations: “RobotExpressive” by Tomás Laulhé (Quaternius), modified by Don McCurdy (CC0)</li>
+          <li>Animals: “Ultimate Animated Animals” by <a href="https://quaternius.com" target="_blank" rel="noopener">Quaternius</a> (CC0); rat by Poly Haven (CC0)</li>
+          <li>Posters, murals, signs, paintings, vehicles and chapter art: original, drawn in code</li>
+          <li>Engine: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT)</li>
+          <li>Mesh simplifier: <a href="https://github.com/zeux/meshoptimizer" target="_blank" rel="noopener">meshoptimizer</a> (MIT)</li>
+          <li>Online play: <a href="https://peerjs.com" target="_blank" rel="noopener">PeerJS</a> (MIT) and its public matchmaking service</li>
+          <li>Fonts: Russo One &amp; Rajdhani (SIL OFL)</li>
+          <li>Audio: synthesised in the browser</li>
+        </ul>
+        <button class="btn primary close">Close</button>
+      </div>
+    </div>
+
+    <!-- Pause -->
+    <div id="pause" class="screen modal hidden">
+      <div class="card center">
+        <h2>PAUSED</h2>
+        <p class="muted" id="pause-note"></p>
+        <div class="col">
+          <button class="btn primary" id="btn-resume">Resume</button>
+          <button class="btn" id="btn-pause-options">Options</button>
+          <button class="btn" id="btn-quit">Quit to Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game over -->
+    <div id="gameover" class="screen modal hidden">
+      <div class="card center">
+        <h2 class="danger">GAME OVER</h2>
+        <div class="continue">CONTINUE? <span id="cont-count">9</span></div>
+        <p class="muted" id="cont-note">Continuing resets your score.</p>
+        <div class="col">
+          <button class="btn primary" id="btn-continue">Continue</button>
+          <button class="btn" id="btn-go-quit">Quit</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="results" class="screen modal hidden">
+      <div class="card center wide">
+        <h2 id="res-title">LEVEL CLEAR</h2>
+        <div class="rank" id="res-rankbox">RANK <b id="res-rank">A</b></div>
+        <div id="res-versus" class="hidden"></div>
+        <table id="res-table"></table>
+        <div id="res-awards"></div>
+        <div class="res-score">SCORE <b id="res-score">0</b></div>
+        <div class="muted">Best <span id="res-best">0</span></div>
+        <div class="row">
+          <button class="btn primary" id="btn-next">Next level</button>
+          <button class="btn" id="btn-again">Play again</button>
+          <button class="btn" id="btn-res-lobby">Lobby</button>
+          <button class="btn" id="btn-res-levels">Levels</button>
+          <button class="btn" id="btn-res-quit">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>

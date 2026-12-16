@@ -1,0 +1,5 @@
+Ultimate Animated Animals (July 2021) by Quaternius (https://quaternius.com)
+License: CC0 1.0 Universal, Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Repacked as .glb with only the Walk, Gallop, Idle and Eating clips.
